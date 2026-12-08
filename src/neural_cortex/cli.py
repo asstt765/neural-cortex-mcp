@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from . import __version__
-from .embedder import get_model_name, is_model_cached, vectors_available
+from .embedder import get_embedder, get_model_name, is_model_cached, vectors_available
 from .engine import NeuralCortexEngine
 from .indexer import index_directory, index_registered_workspaces
 from .sanitizer import ensure_utf8_io
@@ -83,6 +83,9 @@ def _build_parser() -> argparse.ArgumentParser:
     p_doc = sub.add_parser("doctor", help="Check environment health and print MCP client configs.")
     p_doc.add_argument("--json", action="store_true", help="Output diagnostics as JSON.")
 
+    p_dl = sub.add_parser("download-model", help="Pre-download and cache the offline ONNX embedding model.")
+    p_dl.add_argument("--json", action="store_true", help="Output result as JSON.")
+
     return parser
 
 
@@ -139,6 +142,8 @@ def _run_doctor(as_json: bool) -> int:
     )
     print(f"Data Home      : {info['paths']['home']}")
     print(f"SQLite DB      : {info['paths']['db']}")
+    if info["vectors_installed"] and not info["model_cached"]:
+        print("Hint           : Run 'neural-cortex download-model' once to pre-cache the offline ONNX model.")
     print("\nClaude Code quick command:")
     print(f"  {info['mcp_configs']['claude_code_cli']}")
     print("\nClaude Desktop / Cursor JSON:")
@@ -159,6 +164,32 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "doctor":
         return _run_doctor(args.json)
+
+    if args.command == "download-model":
+        if not vectors_available():
+            err = {
+                "status": "missing_vectors_extra",
+                "message": "Optional [vectors] dependencies (fastembed, numpy) are not installed.",
+                "install_hint": 'pip install "neural-cortex-mcp[vectors] @ git+https://github.com/asstt765/neural-cortex-mcp.git"',
+            }
+            if args.json:
+                _print_json(err)
+            else:
+                print(f"{err['message']}\nInstall with:\n  {err['install_hint']}")
+            return 1
+        mdl = get_embedder(allow_download=True)
+        ok = mdl is not None and is_model_cached()
+        out = {
+            "status": "ready" if ok else "failed",
+            "model": get_model_name(),
+            "models_dir": str(get_models_dir()),
+            "model_cached": is_model_cached(),
+        }
+        if args.json:
+            _print_json(out)
+        else:
+            print(f"Model: {out['model']} | status={out['status']} | cache={out['models_dir']}")
+        return 0 if ok else 1
 
     eng = NeuralCortexEngine()
 

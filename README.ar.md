@@ -33,10 +33,11 @@
 
 ```bash
 # الوضع الأساسي (بدون اعتماديات خارجية)
-pip install neural-cortex-mcp
+pip install git+https://github.com/asstt765/neural-cortex-mcp.git
 
 # الوضع الكامل مع المتجهات الدلالية متعددة اللغات (ONNX)
-pip install "neural-cortex-mcp[vectors]"
+pip install "neural-cortex-mcp[vectors] @ git+https://github.com/asstt765/neural-cortex-mcp.git"
+neural-cortex download-model
 ```
 
 <div dir="rtl">

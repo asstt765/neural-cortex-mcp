@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -564,6 +565,57 @@ class NeuralCortexTestSuite(unittest.TestCase):
         html_txt = out_html.read_text(encoding="utf-8")
         self.assertIn("api-gateway", html_txt)
         self.assertIn("postgres-cluster", html_txt)
+
+    def test_12_documentation_links_and_anchors_valid(self) -> None:
+        readme_path = REPO_ROOT / "README.md"
+        readme_txt = readme_path.read_text(encoding="utf-8")
+
+        # Compute GitHub-style heading anchors from README.md
+        valid_anchors: set[str] = set()
+        for m in re.finditer(r"(?m)^#{1,6}\s+(.+)$", readme_txt):
+            heading = m.group(1).strip().lower()
+            slug = re.sub(r"[^\w\s-]", "", heading)
+            slug = slug.replace(" ", "-")
+            valid_anchors.add(slug)
+
+        for m in re.finditer(r"\]\(#([^)]+)\)", readme_txt):
+            anchor = m.group(1)
+            self.assertIn(anchor, valid_anchors, f"Broken README.md anchor link: #{anchor}")
+
+        doc_files = [
+            REPO_ROOT / "README.md",
+            REPO_ROOT / "README.ar.md",
+            REPO_ROOT / "CONTRIBUTING.md",
+            REPO_ROOT / "CLAUDE.md",
+            REPO_ROOT / "docs" / "architecture.md",
+            REPO_ROOT / "examples" / "claude_code_setup.md",
+        ]
+        for doc in doc_files:
+            txt = doc.read_text(encoding="utf-8")
+            for m in re.finditer(r"(?:\]\(|src=\")([^)#\"\s]+)(?:\)|\")", txt):
+                target = m.group(1)
+                if target.startswith(("http://", "https://", "mailto:", "neural://")):
+                    continue
+                resolved = (doc.parent / target).resolve()
+                self.assertTrue(resolved.exists(), f"Broken relative link {target!r} in {doc}")
+
+        for install_doc in (
+            REPO_ROOT / "README.md",
+            REPO_ROOT / "README.ar.md",
+            REPO_ROOT / "examples" / "claude_code_setup.md",
+        ):
+            txt = install_doc.read_text(encoding="utf-8")
+            self.assertIn("git+https://github.com/asstt765/neural-cortex-mcp.git", txt)
+
+        dl_help = subprocess.run(
+            [sys.executable, "-X", "utf8", "-m", "neural_cortex.cli", "download-model", "--help"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            env=_isolated_env(self.base),
+            check=True,
+        )
+        self.assertIn("download-model", dl_help.stdout)
 
 
 if __name__ == "__main__":

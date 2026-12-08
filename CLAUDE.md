@@ -11,7 +11,7 @@ This repository implements **Neural Cortex MCP** (`neural-cortex-mcp`), a local-
 - `src/neural_cortex/indexer.py` — Incremental watermark-protected Markdown scanner (`README.md`, `CLAUDE.md`, `AGENTS.md`, `ARCHITECTURE.md`, etc.).
 - `src/neural_cortex/visualizer.py` — Self-contained HTML5 Canvas 3D graph exporter (`export_3d_html`).
 - `src/neural_cortex/mcp_server.py` — Stdio JSON-RPC 2.0 MCP server (6 tools + 2 resources: `neural://status`, `neural://graph`).
-- `src/neural_cortex/cli.py` — `neural-cortex` CLI (`serve`, `remember`, `recall`, `connect`, `forget`, `index`, `status`, `export-3d`, `doctor`).
+- `src/neural_cortex/cli.py` — `neural-cortex` CLI (`serve`, `remember`, `recall`, `connect`, `forget`, `index`, `status`, `export-3d`, `doctor`, `download-model`).
 - `examples/generate_demo_brain.py` — Generates synthetic 3D brain demos for documentation and previews.
 - `benchmarks/bench.py` — Reproducible local latency & throughput benchmark suite.
 - `tests/test_neural_cortex.py` — Unit, MCP stdio, CLI, demo generator, and repository privacy-hygiene tests.

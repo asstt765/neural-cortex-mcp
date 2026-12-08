@@ -2,9 +2,10 @@
 
 1. Install Neural Cortex MCP:
    ```bash
-   pip install "neural-cortex-mcp[vectors]"
+   pip install "neural-cortex-mcp[vectors] @ git+https://github.com/asstt765/neural-cortex-mcp.git"
+   neural-cortex download-model
    ```
-   *(Or `pip install neural-cortex-mcp` for zero-dependency FTS5 + Graph mode.)*
+   *(Or `pip install git+https://github.com/asstt765/neural-cortex-mcp.git` for zero-dependency FTS5 + Graph mode.)*
 
 2. Register the MCP server with Claude Code:
    ```bash

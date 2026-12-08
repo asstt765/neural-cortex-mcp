@@ -8,8 +8,9 @@ SQLite FTS5 BM25 + 2-Hop Spreading Activation Graph + Automatic Secret Redaction
 [![License: MIT](https://img.shields.io/badge/License-MIT-00f2fe.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-4facfe.svg)](https://www.python.org/downloads/)
 [![MCP 2024-11-05](https://img.shields.io/badge/MCP-2024--11--05-0ba360.svg)](https://modelcontextprotocol.io/)
-[![Zero Required Deps](https://img.shields.io/badge/Core_Deps-Zero_(Stdlib)-b721ff.svg)](#-why-neural-cortex)
+[![Zero Required Deps](https://img.shields.io/badge/Core_Deps-Zero_(Stdlib)-b721ff.svg)](#why-neural-cortex)
 [![CI](https://github.com/asstt765/neural-cortex-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/asstt765/neural-cortex-mcp/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/asstt765/neural-cortex-mcp?color=f6d365)](https://github.com/asstt765/neural-cortex-mcp/releases/latest)
 
 **English** | [العربية](README.ar.md)
 
@@ -23,16 +24,16 @@ SQLite FTS5 BM25 + 2-Hop Spreading Activation Graph + Automatic Secret Redaction
 
 ## Table of Contents
 
-- [Why Neural Cortex?](#-why-neural-cortex)
-- [Benchmarks](#-benchmarks)
-- [Architecture](#-architecture)
-- [30-Second Quickstart](#-30-second-quickstart)
-- [MCP Tools & Resources Reference](#-mcp-tools--resources-reference)
-- [CLI Cookbook](#-cli-cookbook)
-- [Interactive 3D Brain Visualizer](#-interactive-3d-brain-visualizer)
-- [Automatic Secret Redaction & Privacy](#-automatic-secret-redaction--privacy)
-- [Environment Variables](#-environment-variables)
-- [Roadmap & Contributing](#-roadmap--contributing)
+- [Why Neural Cortex?](#why-neural-cortex)
+- [Benchmarks](#benchmarks)
+- [Architecture](#architecture)
+- [30-Second Quickstart](#30-second-quickstart)
+- [MCP Tools & Resources Reference](#mcp-tools--resources-reference)
+- [CLI Cookbook](#cli-cookbook)
+- [Interactive 3D Brain Visualizer](#interactive-3d-brain-visualizer)
+- [Automatic Secret Redaction & Privacy](#automatic-secret-redaction--privacy)
+- [Environment Variables](#environment-variables)
+- [Roadmap & Contributing](#roadmap--contributing)
 
 ---
 
@@ -97,12 +98,13 @@ flowchart LR
 
 **Core mode (zero external dependencies — SQLite FTS5 + Spreading Activation Graph):**
 ```bash
-pip install neural-cortex-mcp
+pip install git+https://github.com/asstt765/neural-cortex-mcp.git
 ```
 
 **Full semantic vector mode (adds offline multilingual ONNX embeddings via `fastembed` + `numpy`):**
 ```bash
-pip install "neural-cortex-mcp[vectors]"
+pip install "neural-cortex-mcp[vectors] @ git+https://github.com/asstt765/neural-cortex-mcp.git"
+neural-cortex download-model
 ```
 
 **From source (clone & install):**
@@ -145,7 +147,8 @@ See [examples/claude_code_setup.md](examples/claude_code_setup.md) for recommend
   }
 }
 ```
-Copy-ready file: [examples/claude_desktop_config.json](examples/claude_desktop_config.json).
+Copy-ready file: [examples/claude_desktop_config.json](examples/claude_desktop_config.json).  
+*Tip: Run `neural-cortex doctor` to print the exact absolute Python command path if Claude Desktop does not inherit your shell `PATH`.*
 
 </details>
 
@@ -207,6 +210,9 @@ neural-cortex index ./my-repo --project my-repo
 
 # Check database health & vector readiness
 neural-cortex status --json
+
+# Pre-download & cache the offline multilingual ONNX model (requires [vectors] extra)
+neural-cortex download-model
 
 # Export and launch the interactive 3D brain visualizer
 neural-cortex export-3d --output cortex_3d.html --open

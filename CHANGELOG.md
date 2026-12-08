@@ -2,6 +2,17 @@
 
 All notable changes to **Neural Cortex MCP** will be documented in this file.
 
+## [1.0.2] - 2026-12-08
+
+### Added
+- Added `neural-cortex download-model` CLI subcommand to pre-cache the offline multilingual ONNX model cleanly outside MCP startup.
+- Added automated documentation link & Markdown heading-anchor integrity tests in `tests/test_neural_cortex.py`.
+
+### Fixed
+- Fixed GitHub Table-of-Contents anchor links in `README.md`.
+- Updated installation instructions in `README.md`, `README.ar.md`, and `examples/claude_code_setup.md` to install directly from the live GitHub repository before PyPI publication.
+- Guarded `Create GitHub Release` step in `.github/workflows/release.yml` when running `workflow_dispatch` on non-tag refs.
+
 ## [1.0.1] - 2026-12-08
 
 ### Changed
