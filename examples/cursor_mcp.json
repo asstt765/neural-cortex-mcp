@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "neural-cortex": {
+      "command": "python",
+      "args": ["-m", "neural_cortex.mcp_server"]
+    }
+  }
+}

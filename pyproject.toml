@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neural-cortex-mcp"
+version = "1.0.0"
+description = "Local-first hybrid associative memory MCP server (SQLite FTS5 BM25 + 2-hop Spreading Activation + optional multilingual ONNX vectors) for AI coding agents."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Neural Cortex Contributors" }
+]
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "memory",
+    "knowledge-graph",
+    "onnx",
+    "sqlite-fts5",
+    "spreading-activation",
+    "multilingual",
+    "ai-agents",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = []
+
+[project.optional-dependencies]
+vectors = [
+    "fastembed>=0.3.6",
+    "numpy>=1.24.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/asstt765/neural-cortex-mcp"
+Repository = "https://github.com/asstt765/neural-cortex-mcp"
+Issues = "https://github.com/asstt765/neural-cortex-mcp/issues"
+Changelog = "https://github.com/asstt765/neural-cortex-mcp/blob/main/CHANGELOG.md"
+
+[project.scripts]
+neural-cortex = "neural_cortex.cli:main"
+neural-cortex-mcp = "neural_cortex.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+neural_cortex = ["py.typed"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"

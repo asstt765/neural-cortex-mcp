@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to **Neural Cortex MCP** will be documented in this file.
+
+## [1.0.0] - 2026-12-08
+
+### Added
+- Cross-platform local-first hybrid memory engine (`NeuralCortexEngine`) combining SQLite WAL + FTS5 BM25, 2-hop graph spreading activation with generic-hub damping, Hebbian edge strengthening, and optional 384-dim multilingual ONNX embeddings.
+- Pre-storage secret sanitizer (`redact_secrets`) redacting Bearer tokens, provider API keys (`sk-ant-*`, `sk-*`, `AIza*`, `ghp_*`, `AKIA*`, `xox*`, etc.), Basic Auth URLs, and PEM private keys.
+- Stdio JSON-RPC 2.0 MCP server (`neural-cortex-mcp`) with OS file-descriptor stdout isolation and 6 tools (`neural_recall`, `neural_remember`, `neural_connect`, `neural_forget`, `neural_index_path`, `neural_status`).
+- Full CLI (`neural-cortex`) with `serve`, `remember`, `recall`, `connect`, `forget`, `index`, `status`, `export-3d`, and `doctor` subcommands.
+- Generic incremental Markdown workspace indexer (`README.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`).
+- Self-contained interactive 3D HTML5 Canvas graph visualizer (`export_3d_html`).
+- Comprehensive `unittest` suite, GitHub Actions CI matrix (Ubuntu, macOS, Windows x Python 3.10-3.12), and MCP client config examples.

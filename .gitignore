@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Neural Cortex local runtime data (NEVER commit user memory)
+*.db
+*.db-wal
+*.db-shm
+*.jsonl
+indexer.lock
+models/
+*neural_cortex_3d.html
+
+# Environment & secrets
+.env
+.env.*
+*.secret
+*.pem
+*.key
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

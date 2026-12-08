@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "neural-cortex": {
+      "command": "neural-cortex-mcp",
+      "env": {
+        "NEURAL_CORTEX_HOME": "~/.neural-cortex"
+      }
+    }
+  }
+}
