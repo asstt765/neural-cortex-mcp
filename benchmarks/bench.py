@@ -1,8 +1,8 @@
-#!/usr/bin/env python3
 """Reproducible local performance benchmark for Neural Cortex MCP."""
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import platform
@@ -51,10 +51,8 @@ def bench_mcp_cold_start(env: dict[str, str], runs: int = 5) -> dict[str, float]
         finally:
             for s in (proc.stdin, proc.stdout, proc.stderr):
                 if s is not None:
-                    try:
+                    with contextlib.suppress(Exception):
                         s.close()
-                    except Exception:
-                        pass
             proc.terminate()
             proc.wait(timeout=5)
     return {

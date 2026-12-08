@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
 import sqlite3
 import time
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 from .engine import NeuralCortexEngine, normalize_path
 from .sanitizer import redact_secrets
@@ -82,12 +84,10 @@ class SingleInstanceLock:
         except Exception:
             return False
 
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+    def __exit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
         if self.acquired:
-            try:
+            with contextlib.suppress(Exception):
                 self.lock_path.unlink(missing_ok=True)
-            except Exception:
-                pass
 
 
 def chunk_markdown_sections(text: str, doc_label: str, max_sections: int = 12) -> list[str]:

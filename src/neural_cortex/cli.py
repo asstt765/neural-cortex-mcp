@@ -7,8 +7,8 @@ import json
 import sqlite3
 import sys
 import webbrowser
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from . import __version__
 from .embedder import get_model_name, is_model_cached, vectors_available

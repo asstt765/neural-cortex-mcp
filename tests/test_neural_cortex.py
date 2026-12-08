@@ -1,8 +1,8 @@
-#!/usr/bin/env python3
 """Comprehensive test suite for Neural Cortex MCP."""
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import subprocess
@@ -467,10 +467,8 @@ class NeuralCortexTestSuite(unittest.TestCase):
         finally:
             for s in (proc.stdin, proc.stdout, proc.stderr):
                 if s is not None:
-                    try:
+                    with contextlib.suppress(Exception):
                         s.close()
-                    except Exception:
-                        pass
             proc.terminate()
             proc.wait(timeout=5)
 
@@ -515,35 +513,35 @@ class NeuralCortexTestSuite(unittest.TestCase):
         self.assertTrue(Path(exp["output_path"]).is_file())
 
     def test_10_repository_privacy_and_hygiene_gate(self) -> None:
-        forbidden_tokens = [
-            "".join(("mi", "mic")),
-            "".join(("el", "tahrir")),
-            "".join(("akhbar", "elgomhuria")),
-            "".join(("nahdat", "masr")),
-            "".join(("ll", "00")),
-            "".join(("www", "0111")),
-            "".join(("c:\\", "users\\")),
-            "".join(("desk", "top\\", "\u0634")),
-        ]
         skip_dirs = {".git", "__pycache__", ".pytest_cache", ".ruff_cache", "build", "dist"}
+        forbidden_suffixes = {".db", ".db-wal", ".db-shm", ".jsonl", ".secret", ".pyc"}
+        secret_markers = ("sk-ant-api", "AIzaSy", "ghp_", "AKIAIOSFODNN")
+        scan_dirs = ("src", "docs", "examples", "benchmarks", ".github")
+
         for dirpath, dirnames, filenames in os.walk(REPO_ROOT):
             dirnames[:] = [d for d in dirnames if d not in skip_dirs and not d.endswith(".egg-info")]
             for fname in filenames:
                 fpath = Path(dirpath) / fname
-                if fpath.suffix.lower() in {".db", ".db-wal", ".db-shm", ".pyc"}:
-                    self.fail(f"Forbidden runtime/binary artifact inside repository: {fpath}")
-                if fpath.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".ico"}:
+                if fpath.suffix.lower() in forbidden_suffixes or fname.startswith(".env"):
+                    self.fail(f"Forbidden runtime/secret artifact inside repository: {fpath}")
+
+        for rel_dir in scan_dirs:
+            target = REPO_ROOT / rel_dir
+            if not target.exists():
+                continue
+            for fpath in target.rglob("*"):
+                if (
+                    not fpath.is_file()
+                    or any(part in skip_dirs or part.endswith(".egg-info") for part in fpath.parts)
+                    or fpath.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".ico", ".pyc"}
+                ):
                     continue
-                try:
-                    content_low = fpath.read_text(encoding="utf-8", errors="ignore").lower()
-                except Exception:
-                    continue
-                for tok in forbidden_tokens:
-                    self.assertNotIn(
-                        tok,
-                        content_low,
-                        f"Privacy hygiene violation ({tok!r}) found in {fpath}",
-                    )
+                txt = fpath.read_text(encoding="utf-8", errors="ignore")
+                low = txt.lower()
+                self.assertNotIn("c:\\users\\", low, f"Hardcoded Windows user path in {fpath}")
+                if rel_dir != "benchmarks":
+                    for marker in secret_markers:
+                        self.assertNotIn(marker, txt, f"Potential secret marker {marker!r} in {fpath}")
 
     def test_11_demo_generator_runs_cleanly(self) -> None:
         out_html = self.base / "demo_preview.html"

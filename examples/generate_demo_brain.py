@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate a clean, synthetic 3D Neural Cortex demo HTML snapshot."""
 
 from __future__ import annotations

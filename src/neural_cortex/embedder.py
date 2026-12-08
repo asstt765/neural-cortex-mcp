@@ -6,8 +6,9 @@ import importlib.util
 import os
 import re
 import threading
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 from .schema import get_models_dir
 

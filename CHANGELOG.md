@@ -2,6 +2,13 @@
 
 All notable changes to **Neural Cortex MCP** will be documented in this file.
 
+## [1.0.1] - 2026-12-08
+
+### Changed
+- Added explicit `[tool.ruff.lint]` configuration (`E`, `F`, `W`, `I`, `UP`, `B`, `SIM`) in `pyproject.toml` and resolved all Ruff lint findings across `src/`, `tests/`, `benchmarks/`, and `examples/`.
+- Added `workflow_dispatch` support to `.github/workflows/release.yml`.
+- Refined repository hygiene tests to validate runtime/secret exclusion cleanly across all platforms.
+
 ## [1.0.0] - 2026-12-08
 
 ### Added

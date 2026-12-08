@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "neural-cortex-mcp"
-version = "1.0.0"
+version = "1.0.1"
 description = "Local-first hybrid associative memory MCP server (SQLite FTS5 BM25 + 2-hop Spreading Activation + optional multilingual ONNX vectors) for AI coding agents."
 readme = "README.md"
 license = { text = "MIT" }
@@ -70,3 +70,7 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 110
 target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = ["E501"]

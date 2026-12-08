@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import math
@@ -31,10 +32,7 @@ def normalize_path(p: str | None) -> str:
         from urllib.parse import unquote
 
         rest = unquote(s[8:])
-        if len(rest) >= 2 and rest[1] == ":":
-            s = rest
-        else:
-            s = "/" + rest.lstrip("/")
+        s = rest if len(rest) >= 2 and rest[1] == ":" else "/" + rest.lstrip("/")
     norm = os.path.normpath(s)
     if len(norm) >= 2 and norm[1] == ":":
         norm = norm[0].upper() + norm[1:]
@@ -424,7 +422,7 @@ class NeuralCortexEngine:
             inserted = 0
             updated = 0
             conn.execute("BEGIN IMMEDIATE")
-            for p, vec in zip(prepared, vectors):
+            for p, vec in zip(prepared, vectors, strict=True):
                 node_id = None
                 if p["entity_name"]:
                     ws = p["workspace_path"]
@@ -603,10 +601,8 @@ class NeuralCortexEngine:
     ) -> dict[str, Any]:
         """Run hybrid search across vectors, FTS5 BM25, and 2-hop graph spreading activation."""
         if sync_kg_first and use_vectors:
-            try:
+            with contextlib.suppress(Exception):
                 self.sync_from_kg_jsonl(allow_model_download=False)
-            except Exception:
-                pass
 
         clean_query = (query or "").strip()
         top_k = max(1, min(25, int(top_k)))
@@ -681,6 +677,7 @@ class NeuralCortexEngine:
 
             if q_vec is not None and all_rows:
                 import numpy as np
+
                 from .embedder import unpack_vector
 
                 valid_ids: list[int] = []
@@ -713,9 +710,12 @@ class NeuralCortexEngine:
             for r in all_rows:
                 mid = int(r["id"])
                 m_proj = r["project"] or r["node_name"] or ""
-                if not cross_project and active_project_name:
-                    if active_project_name.lower() not in m_proj.lower():
-                        continue
+                if (
+                    not cross_project
+                    and active_project_name
+                    and active_project_name.lower() not in m_proj.lower()
+                ):
+                    continue
 
                 v_s = vec_scores.get(mid, 0.0)
                 b_s = bm25_scores.get(mid, 0.0)
